@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Search Algorithms Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <div>
+          <div class="logo-title">PathFinder AI</div>
+          <div class="logo-sub">Search Algorithm Visualizer</div>
+        </div>
+      </div>
+    </div>
+    <div class="header-center">
+      <nav class="algo-tabs" id="algoTabs">
+        <button class="algo-tab active" data-algo="bfs">BFS</button>
+        <button class="algo-tab" data-algo="dfs">DFS</button>
+        <button class="algo-tab" data-algo="dls">DLS</button>
+        <button class="algo-tab" data-algo="ids">IDS</button>
+        <button class="algo-tab" data-algo="ucs">UCS</button>
+        <button class="algo-tab" data-algo="greedy">Greedy</button>
+        <button class="algo-tab" data-algo="astar">A*</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="badge"><strong>Menna A.</strong> </span>
+    </div>
+  </header>
+
+  <main class="app-body">
+
+    <!-- LEFT SIDEBAR: Controls -->
+    <aside class="sidebar sidebar-left">
+
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-green"></span> Mode</div>
+        <div class="mode-buttons">
+          <button class="mode-btn active" id="modeWall" onclick="setMode('wall')">✏ Draw Walls</button>
+          <button class="mode-btn" id="modeStart" onclick="setMode('start')">▶ Set Start</button>
+          <button class="mode-btn" id="modeGoal" onclick="setMode('goal')">⬟ Set Goal</button>
+          <button class="mode-btn" id="modeErase" onclick="setMode('erase')">⌫ Erase</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-cyan"></span> Algorithm Info</div>
+        <div id="algoInfo" class="algo-info-box">
+          <div class="algo-name" id="algoName">Breadth-First Search</div>
+          <div class="algo-desc" id="algoDesc">Explores all neighbors at the current depth before moving to nodes at the next depth level. Guarantees shortest path on unweighted graphs.</div>
+          <div class="algo-props" id="algoProps">
+            <span class="prop">Complete: <b>Yes</b></span>
+            <span class="prop">Optimal: <b>Yes</b></span>
+            <span class="prop">Time: <b>O(b^d)</b></span>
+            <span class="prop">Space: <b>O(b^d)</b></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="dlsPanel" style="display:none;">
+        <div class="panel-title"><span class="dot dot-yellow"></span> DLS Depth Limit</div>
+        <div class="slider-row">
+          <input type="range" min="1" max="50" value="15" id="dlsDepth" class="slider" />
+          <span class="slider-val" id="dlsDepthVal">15</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-cyan"></span> Animation Speed</div>
+        <div class="slider-row">
+          <span class="slider-label">Slow</span>
+          <input type="range" min="1" max="5" value="3" id="speedSlider" class="slider" />
+          <span class="slider-label">Fast</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-purple"></span> Grid Controls</div>
+        <div class="control-btns">
+          <button class="ctrl-btn btn-run" id="runBtn" onclick="runAlgorithm()">▶ Run Algorithm</button>
+          <button class="ctrl-btn btn-reset" onclick="resetGrid()">↺ Reset Grid</button>
+          <button class="ctrl-btn btn-clear" onclick="clearPath()">✕ Clear Path</button>
+          <button class="ctrl-btn btn-maze" onclick="generateMaze()">⊞ Random Maze</button>
+        </div>
+      </section>
+
+      <!-- Legend -->
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-white"></span> Legend</div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-box start"></span> Start Node</div>
+          <div class="legend-item"><span class="legend-box goal"></span> Goal Node</div>
+          <div class="legend-item"><span class="legend-box wall"></span> Wall</div>
+          <div class="legend-item"><span class="legend-box visited"></span> Visited</div>
+          <div class="legend-item"><span class="legend-box frontier"></span> Frontier</div>
+          <div class="legend-item"><span class="legend-box path"></span> Final Path</div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CENTER: Grid -->
+    <section class="grid-wrapper">
+      <div class="grid-container">
+        <div id="grid" class="grid"></div>
+      </div>
+      <!-- Toast notifications -->
+      <div id="toast" class="toast hidden"></div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: Stats -->
+    <aside class="sidebar sidebar-right">
+
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-green"></span> Statistics</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Algorithm</div>
+            <div class="stat-value" id="statAlgo">BFS</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Nodes Expanded</div>
+            <div class="stat-value" id="statNodes">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Execution Time</div>
+            <div class="stat-value" id="statTime">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Path Cost</div>
+            <div class="stat-value" id="statCost">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Path Length</div>
+            <div class="stat-value" id="statLength">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Status</div>
+            <div class="stat-value" id="statStatus">Ready</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A* breakdown panel -->
+      <section class="panel" id="astarPanel" style="display:none;">
+        <div class="panel-title"><span class="dot dot-yellow"></span> A* Node Inspector</div>
+        <div class="astar-inspector">
+          <div class="inspector-row"><span>g(n)</span><span id="inspG">—</span></div>
+          <div class="inspector-row"><span>h(n)</span><span id="inspH">—</span></div>
+          <div class="inspector-row"><span>f(n) = g+h</span><span id="inspF">—</span></div>
+          <div class="inspector-hint">Hover over a visited cell to inspect</div>
+        </div>
+      </section>
+
+      <!-- Step log -->
+      <section class="panel panel-log">
+        <div class="panel-title"><span class="dot dot-cyan"></span> Step Log</div>
+        <div id="stepLog" class="step-log"></div>
+      </section>
+
+      <!-- Comparison table -->
+      <section class="panel">
+        <div class="panel-title"><span class="dot dot-purple"></span> Algorithm Comparison</div>
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr><th>Algo</th><th>Optimal</th><th>Complete</th><th>Heuristic</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>BFS</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+              <tr><td>DFS</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>DLS</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>IDS</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+              <tr><td>UCS</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+              <tr><td>Greedy</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><td>A*</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- RUNNING OVERLAY -->
+  <div id="runOverlay" class="run-overlay hidden">
+    <div class="run-overlay-inner">
+      <div class="spinner"></div>
+      <div id="overlayText">Running algorithm…</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
